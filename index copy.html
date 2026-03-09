@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>PMT Group - Gala Xuân 2026</title>
+
+    <script src="data.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.0/tsparticles.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <link rel="icon" href="logo PMT.png" type="image/png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="fireworks"></canvas>
+
+    <div id="tsparticles"></div>
+
+    <audio id="audioSpin" src="audio/nhacnen.mp3" loop></audio>
+    <audio id="audioWin" src="audio/tingting.mp3"></audio>
+    <audio id="audioFinal" src="audio/nhaccongbogiai.mp3" loop></audio>
+
+    <!-- ⭐ MODAL HIỂN THỊ ẢNH TẤT CẢ GIẢI THƯỞNG -->
+    <div id="allPrizesModal" class="all-prizes-overlay">
+      <img src="tatcagiaithuong.jpg" alt="Tất cả giải thưởng" class="all-prizes-image" />
+    </div>
+
+    <header class="app-header">
+      <div class="lantern-left">🏮</div>
+      <img
+        src="logo PMT.png"
+        alt="Logo"
+        class="logo"
+        onerror="this.style.display = 'none'"
+        onclick="window.location.reload()"
+        title="Bấm để tải lại trang"
+      />
+      <h1 class="main-title">✨ Xuân Bính Ngọ 2026 - Vạn Sự Như Ý ✨</h1>
+      <div class="lantern-right">🏮</div>
+    </header>
+
+    <div class="alert-box" id="quitAlert">
+      <h2 style="color: #d32f2f; margin-bottom: 10px">⚠️ CẢNH BÁO</h2>
+      <p
+        id="quitMsg"
+        style="font-size: 1.2rem; color: #333; margin-bottom: 20px"
+      >
+        Nhân viên này đã nghỉ việc!
+      </p>
+      <button
+        onclick="closeQuitAlert()"
+        style="
+          background: #555;
+          color: #fff;
+          padding: 10px 30px;
+          border: none;
+          border-radius: 5px;
+          cursor: pointer;
+        "
+      >
+        QUAY LẠI
+      </button>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay">
+      <div class="confirm-box">
+        <h3>⚙️ CÀI ĐẶT LẠI</h3>
+        <p
+          style="
+            text-align: center;
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+          "
+        >
+          Bạn có chắc chắn muốn xóa hết lịch sử trúng thưởng và <br /><b
+            >làm mới chương trình từ đầu</b
+          >
+          không?
+        </p>
+        <div class="confirm-buttons">
+          <button class="btn-cancel" onclick="closeConfirmModal()">
+            HỦY BỎ
+          </button>
+          <button class="btn-ok" onclick="executeReset()">ĐỒNG Ý</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="finalScreen" class="final-screen">
+      <canvas id="popupFireworks"></canvas>
+      
+      <h1 class="final-title">
+        🏆 <span id="finalTitleText">DANH SÁCH TRÚNG GIẢI</span> 🏆
+      </h1>
+      <img id="summaryPrizeImg" src="" alt="Giải thưởng" />
+
+      <div class="final-table-container" id="finalTableContainer">
+        <table class="final-table" id="finalTable">
+          <thead>
+            <tr>
+              <th style="width: 70px">STT</th>
+              <th style="width: 220px">GIẢI</th>
+              <th style="width: 140px">MÃ NV</th>
+              <th>HỌ VÀ TÊN</th>
+              <th>BỘ PHẬN</th>
+            </tr>
+          </thead>
+          <tbody id="finalTableBody"></tbody>
+        </table>
+        
+        <!-- Grid 3 cột cho bảng tổng kết (sẽ được tạo động bằng JS) -->
+        <div id="threeColumnGrid" class="three-column-grid" style="display: none;"></div>
+      </div>
+
+      <div class="modal-btn-group">
+        <button id="finalBtn" class="final-btn" onclick="handleFinalBtnClick()">
+          TIẾP TỤC
+        </button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="tet-panel prize-panel">
+        <div class="prize-title-box">
+          <div class="prize-name" id="displayPrizeTitle">GIẢI THƯỞNG</div>
+        </div>
+        <img
+          src=""
+          id="prizeImage"
+          class="prize-img"
+          alt="Hình giải thưởng"
+          style="display: none"
+        />
+        <div id="displayPrizeDetail" class="prize-detail"></div>
+        <p
+          id="welcomeNote"
+          style="
+            margin-top: auto;
+            color: #ffd700;
+            opacity: 0.8;
+            font-style: italic;
+          "
+        >
+          Chúc mừng năm mới - An khang thịnh vượng
+        </p>
+      </div>
+
+      <div class="tet-panel stage-area">
+        <!-- Wrapper mới chứa slots và nút quay -->
+        <div class="slots-and-button-wrapper">
+          <div class="slots-wrapper">
+            <div class="slot-window">
+              <div class="reel" id="reel0"><div class="reel-cell">X</div></div>
+            </div>
+            <div class="slot-window">
+              <div class="reel" id="reel1"><div class="reel-cell">U</div></div>
+            </div>
+            <div class="slot-window">
+              <div class="reel" id="reel2"><div class="reel-cell">A</div></div>
+            </div>
+            <div class="slot-window">
+              <div class="reel" id="reel3"><div class="reel-cell">N</div></div>
+            </div>
+            <div class="slot-window">
+              <div class="reel" id="reel4"><div class="reel-cell">2</div></div>
+            </div>
+            <div class="slot-window">
+              <div class="reel" id="reel5"><div class="reel-cell">6</div></div>
+            </div>
+          </div>
+          
+          <!-- Nút quay bên phải slots -->
+          <div class="spin-button-wrapper">
+            <button class="btn-spin" id="spinBtn" onclick="spin()">
+              BẮT ĐẦU<br>CHƯƠNG TRÌNH
+            </button>
+          </div>
+        </div>
+        
+        <div class="winner-info-area" id="winnerInfo">
+          <div class="winner-name">CHÚC MỪNG NĂM MỚI</div>
+          <div class="winner-detail">Tấn Tài Tấn Lộc</div>
+        </div>
+        
+        <p class="instruction-text">
+          Dùng chuột hoặc ấn Enter / Nút trình chiếu để quay
+        </p>
+      </div>
+
+
+      <div class="tet-panel sidebar">
+        <div class="sidebar-header">
+          <h3>🏆 DANH SÁCH TRÚNG THƯỞNG 🏆</h3>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+
+        <div class="sidebar-footer">
+          <button
+            onclick="requestReset()"
+            class="icon-btn"
+            data-tooltip="Cài đặt lại (Reset)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+              />
+            </svg>
+          </button>
+          <button
+            onclick="exportToPDF()"
+            class="icon-btn"
+            data-tooltip="Tải danh sách PDF"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let dbEmployees = {};
+      let validCodes = [];
+      let usedCodes = [];
+      let allWinners = [];
+
+      let currentBatchIndex = 0;
+      let isSpinning = false;
+      let programStarted = false;
+
+      const CELL_HEIGHT = 170;
+      const MIN_DISTANCE = 8;
+
+      window.onload = function () {
+        loadDataFromJS();
+      };
+
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const randomBuffer = new Uint32Array(1);
+          window.crypto.getRandomValues(randomBuffer);
+          const j = randomBuffer[0] % (i + 1);
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function loadDataFromJS() {
+        if (
+          typeof DANH_SACH_NHAN_VIEN === "undefined" ||
+          typeof KICH_BAN_QUAY === "undefined"
+        ) {
+          alert(
+            "Lỗi: Không tìm thấy file data.js hoặc thiếu cấu hình KICH_BAN_QUAY!",
+          );
+          return;
+        }
+
+        DANH_SACH_NHAN_VIEN.forEach((emp, index) => {
+          emp.originalIndex = index;
+        });
+
+        shuffleArray(DANH_SACH_NHAN_VIEN);
+
+        dbEmployees = {};
+        validCodes = [];
+        DANH_SACH_NHAN_VIEN.forEach((emp) => {
+          dbEmployees[emp.code] = {
+            name: emp.name,
+            pos: emp.pos,
+            status: emp.status,
+            originalIndex: emp.originalIndex,
+          };
+          validCodes.push(emp.code);
+        });
+
+        if (KICH_BAN_QUAY.length > 0) {
+          setupIntroUI();
+        } else {
+          alert("Kịch bản quay thưởng trống!");
+        }
+      }
+
+      function setupIntroUI() {
+        document.getElementById("displayPrizeTitle").innerText = "GIẢI THƯỞNG";
+        document.getElementById("displayPrizeDetail").innerText = "";
+        document.getElementById("prizeImage").style.display = "none";
+        document.getElementById("spinBtn").innerText = "BẮT ĐẦU CHƯƠNG TRÌNH";
+
+        document.getElementById("winnerInfo").innerHTML = `
+                <div class="winner-name">CHÚC MỪNG NĂM MỚI</div>
+                <div class="winner-detail" style="background:none; border:none; box-shadow:none; padding:0; color: var(--tet-gold); opacity: 0.9; font-size: 2rem;">Tấn Tài Tấn Lộc</div>
+            `;
+
+        programStarted = false;
+        currentBatchIndex = 0;
+      }
+
+      function updateUIForNextBatch() {
+        if (currentBatchIndex < KICH_BAN_QUAY.length) {
+          const batchData = KICH_BAN_QUAY[currentBatchIndex];
+          const prizeInfo = CONFIG_GIAI_THUONG[batchData.prizeId];
+
+          document.getElementById("displayPrizeTitle").innerText =
+            batchData.label;
+          document.getElementById("displayPrizeDetail").innerHTML =
+            `${prizeInfo.detail}`;
+
+          const defaultChars = ["X", "U", "A", "N", "2", "6"];
+          for (let i = 0; i < 6; i++) {
+            const reel = document.getElementById(`reel${i}`);
+            reel.style.transition = "none";
+            reel.style.transform = "translateY(0)";
+            reel.innerHTML = `<div class="reel-cell" style="color:var(--tet-red-bright)">${defaultChars[i]}</div>`;
+          }
+
+          document.getElementById("winnerInfo").innerHTML =
+            `<div class="winner-name" style="font-size:2.5rem; opacity: 0.8">SẴN SÀNG</div>`;
+
+          const btn = document.getElementById("spinBtn");
+          btn.innerText = `QUAY)`;
+          btn.disabled = true;
+          btn.style.opacity = "0.5";
+          btn.style.pointerEvents = "none";
+
+          const imgEl = document.getElementById("prizeImage");
+          imgEl.style.display = "block";
+          imgEl.src = `img/giai${batchData.prizeId}.png`;
+          imgEl.onerror = function () {
+            this.src = `img/giai${batchData.prizeId}.jpg`;
+          };
+
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.pointerEvents = "auto";
+            btn.style.cursor = "pointer";
+          }, 800);
+        } else {
+          showSummaryModal("final");
+        }
+      }
+
+      
+      async function spin() {
+        if (!programStarted) {
+          programStarted = true;
+          updateUIForNextBatch();
+          return;
+        }
+
+        if (isSpinning) return;
+
+        const batchData = KICH_BAN_QUAY[currentBatchIndex];
+        const quantity = batchData.count;
+        const isSpecialPrize = batchData.prizeId === 1;
+
+        const batchWinners = [];
+        let availableCandidates = validCodes.filter(
+          (c) => !usedCodes.includes(c),
+        );
+
+        for (let i = 0; i < quantity; i++) {
+          if (availableCandidates.length === 0) {
+            alert("Hết nhân viên!");
+            break;
+          }
+
+          let selectedCandidate = null;
+          let bestCandidateIndex = -1;
+          let attempts = 0;
+          let foundSafe = false;
+
+          while (attempts < 100 && !foundSafe) {
+            const randomBuffer = new Uint32Array(1);
+            window.crypto.getRandomValues(randomBuffer);
+            const randomIndex = randomBuffer[0] % availableCandidates.length;
+
+            const candidateCode = availableCandidates[randomIndex];
+            const candidateInfo = dbEmployees[candidateCode];
+            let isTooClose = false;
+
+            for (let winner of allWinners) {
+              const winnerInfo = dbEmployees[winner.code];
+              if (
+                Math.abs(
+                  candidateInfo.originalIndex - winnerInfo.originalIndex,
+                ) < MIN_DISTANCE
+              ) {
+                isTooClose = true;
+                break;
+              }
+            }
+
+            if (!isTooClose) {
+              for (let winner of batchWinners) {
+                const winnerInfo = dbEmployees[winner.code];
+                if (
+                  Math.abs(
+                    candidateInfo.originalIndex - winnerInfo.originalIndex,
+                  ) < MIN_DISTANCE
+                ) {
+                  isTooClose = true;
+                  break;
+                }
+              }
+            }
+
+            if (!isTooClose) {
+              selectedCandidate = candidateCode;
+              bestCandidateIndex = randomIndex;
+              foundSafe = true;
+            } else {
+              attempts++;
+            }
+          }
+
+          if (!selectedCandidate) {
+            let maxDistance = 0;
+            let bestCandidate = null;
+            let bestIndex = -1;
+
+            for (let j = 0; j < availableCandidates.length; j++) {
+              const code = availableCandidates[j];
+              const info = dbEmployees[code];
+
+              let minDistToWinners = Infinity;
+              for (let winner of allWinners) {
+                const dist = Math.abs(
+                  info.originalIndex - dbEmployees[winner.code].originalIndex,
+                );
+                minDistToWinners = Math.min(minDistToWinners, dist);
+              }
+              for (let winner of batchWinners) {
+                const dist = Math.abs(
+                  info.originalIndex - dbEmployees[winner.code].originalIndex,
+                );
+                minDistToWinners = Math.min(minDistToWinners, dist);
+              }
+
+              if (minDistToWinners > maxDistance) {
+                maxDistance = minDistToWinners;
+                bestCandidate = code;
+                bestIndex = j;
+              }
+            }
+
+            selectedCandidate = bestCandidate;
+            bestCandidateIndex = bestIndex;
+          }
+
+          const emp = dbEmployees[selectedCandidate];
+          batchWinners.push({
+            prize: batchData.prizeId,
+            code: selectedCandidate,
+            name: emp.name,
+            pos: emp.pos,
+          });
+          allWinners.push({
+            prize: batchData.prizeId,
+            code: selectedCandidate,
+            name: emp.name,
+            pos: emp.pos,
+          });
+
+          usedCodes.push(selectedCandidate);
+          availableCandidates.splice(bestCandidateIndex, 1);
+        }
+
+        if (batchWinners.length === 0) return;
+
+        isSpinning = true;
+        const btn = document.getElementById("spinBtn");
+        btn.disabled = true;
+        btn.style.opacity = "0";
+
+        for (let i = 0; i < batchWinners.length; i++) {
+          const winner = batchWinners[i];
+          let chars = winner.code.split("");
+          while (chars.length < 6) chars.push("0");
+
+          document.getElementById("winnerInfo").innerHTML =
+            `<div class="winner-name" style="opacity:0.8; font-size: 2rem;">ĐANG QUAY NGƯỜI THỨ ${i + 1}/${quantity}...</div>`;
+
+          const audioSpin = document.getElementById("audioSpin");
+          audioSpin.currentTime = 0;
+          audioSpin.play().catch(() => {});
+
+          // ⭐ PHÂN BIỆT: Giải đặc biệt vs Giải thường
+          if (isSpecialPrize) {
+            // GIẢI ĐẶC BIỆT: Dùng hiệu ứng mới (quay cùng lúc, dừng lần lượt)
+            for (let j = 0; j < 6; j++) {
+              document.querySelector(`#reel${j}`).parentElement.classList.add('special-prize');
+            }
+            await spinAllReelsSequential(chars, true);
+            for (let j = 0; j < 6; j++) {
+              document.querySelector(`#reel${j}`).parentElement.classList.remove('special-prize');
+            }
+          } else {
+            // CÁC GIẢI THƯỜNG: Dùng cách quay CŨ (Promise.all)
+            await Promise.all([
+              spinReel(0, chars[0], "letter", 3400),
+              spinReel(1, chars[1], "letter", 3850),
+              spinReel(2, chars[2], "number", 5600),
+              spinReel(3, chars[3], "number", 6750),
+              spinReel(4, chars[4], "number", 7900),
+              spinReel(5, chars[5], "number", 9100),
+            ]);
+          }
+
+          audioSpin.pause();
+          const audioWin = document.getElementById("audioWin");
+          audioWin.currentTime = 0;
+          audioWin.play().catch(() => {});
+
+          document.getElementById("winnerInfo").innerHTML = `
+                    <div class="winner-name" style="color:#FFD700; font-size: 5rem;">${winner.name}</div>
+                    <div class="winner-detail">${winner.code} - ${winner.pos}</div>
+                `;
+
+          addToHistory(winner, CONFIG_GIAI_THUONG[winner.prize].name);
+
+          // ⭐ BẮT ĐẦU CHU KỲ QUAY MỚI NGAY SAU KHI HIỂN THỊ TÊN (nếu chưa phải người cuối)
+          
+
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+
+        if (quantity > 1) {
+          showBatchPopup(batchWinners, batchData.label);
+        } else {
+          // Lấy tên giải từ CONFIG_GIAI_THUONG
+          const prizeName = CONFIG_GIAI_THUONG[batchWinners[0].prize].name;
+          showBatchPopup(batchWinners, `CHÚC MỪNG TRÚNG ${prizeName}`);
+        }
+
+        isSpinning = false;
+      }
+
+      // ⭐ HÀM QUAY CŨ (CHO CÁC GIẢI THƯỜNG)
+      function spinReel(index, targetChar, type, duration) {
+        const reel = document.getElementById(`reel${index}`);
+        const stripLength = 60 + index * 10;
+        const pool = type === "letter" ? "QMPEMA" : "0123456789";
+        const targetIndex = pool.indexOf(targetChar);
+        let pointer =
+          (((targetIndex - stripLength) % pool.length) + pool.length) %
+          pool.length;
+        let html = "";
+        for (let i = 0; i < stripLength; i++) {
+          const char = pool.charAt(pointer);
+          html += `<div class="reel-cell">${char}</div>`;
+          pointer = (pointer + 1) % pool.length;
+        }
+        html += `<div class="reel-cell" style="color:#D32F2F">${targetChar}</div>`;
+        reel.innerHTML = html;
+        reel.style.transition = "none";
+        reel.style.transform = "translateY(0)";
+        reel.offsetHeight;
+        return new Promise((resolve) => {
+          const targetY = -(stripLength * CELL_HEIGHT);
+          reel.style.transition = `transform ${duration}ms cubic-bezier(0.15, 0.9, 0.3, 1)`;
+          reel.style.transform = `translateY(${targetY}px)`;
+          setTimeout(resolve, duration);
+        });
+      }
+
+      // ⭐ HÀM MỚI: QUAY TẤT CẢ SLOT CÙNG LÚC, DỪNG LẦN LƯỢT TỪ TRÁI SANG PHẢI (CHO GIẢI ĐẶC BIỆT)
+      async function spinAllReelsSequential(targetChars, isSpecial) {
+        const baseSpinTime = isSpecial ? 5300 : 4000;
+        const stopDelay = isSpecial ? 800 : 500;
+        const slowDownTime = isSpecial ? 4500 : 2800;
+
+        // Bước 1: TẤT CẢ 6 SLOT BẮT ĐẦU QUAY CÙNG LÚC
+        for (let i = 0; i < 6; i++) {
+          const type = i < 2 ? "letter" : "number";
+          const reel = document.getElementById(`reel${i}`);
+          const pool = type === "letter" ? "QMPEMA" : "0123456789";
+          
+          const stripLength = 100;
+          let html = "";
+          for (let j = 0; j < stripLength; j++) {
+            const randomChar = pool.charAt(Math.floor(Math.random() * pool.length));
+            html += `<div class="reel-cell">${randomChar}</div>`;
+          }
+          reel.innerHTML = html;
+          
+          reel.style.transition = "none";
+          reel.style.transform = "translateY(0)";
+          reel.offsetHeight;
+          
+          const totalSpinDistance = -(stripLength * CELL_HEIGHT);
+          reel.style.transition = `transform ${baseSpinTime}ms linear`;
+          reel.style.transform = `translateY(${totalSpinDistance}px)`;
+        }
+
+        await new Promise(r => setTimeout(r, baseSpinTime));
+
+        // Bước 2: DỪNG LẦN LƯỢT TỪ TRÁI SANG PHẢI
+        for (let i = 0; i < 6; i++) {
+          const targetChar = targetChars[i];
+          
+          // Các slot sau vẫn tiếp tục quay
+          for (let j = i + 1; j < 6; j++) {
+            const reel = document.getElementById(`reel${j}`);
+            const jType = j < 2 ? "letter" : "number";
+            const jPool = jType === "letter" ? "QMPEMA" : "0123456789";
+            
+            const continuedStripLength = 80;
+            let html = "";
+            for (let k = 0; k < continuedStripLength; k++) {
+              const randomChar = jPool.charAt(Math.floor(Math.random() * jPool.length));
+              html += `<div class="reel-cell">${randomChar}</div>`;
+            }
+            reel.innerHTML = html;
+            
+            reel.style.transition = "none";
+            reel.style.transform = "translateY(0)";
+            reel.offsetHeight;
+            
+            const continueDistance = -(continuedStripLength * CELL_HEIGHT);
+            reel.style.transition = `transform ${baseSpinTime}ms linear`;
+            reel.style.transform = `translateY(${continueDistance}px)`;
+          }
+          
+          // Slot hiện tại GIẢM TỐC và DỪNG
+          await stopReelSlowly(i, targetChar, slowDownTime);
+          
+          const slotWindow = document.querySelector(`#reel${i}`).parentElement;
+          slotWindow.classList.add('stopping');
+          setTimeout(() => {
+            slotWindow.classList.remove('stopping');
+          }, 600);
+          
+          if (i < 5) {
+            await new Promise(r => setTimeout(r, stopDelay));
+          }
+        }
+      }
+
+      // ⭐ HÀM DỪNG MỘT SLOT VỚI HIỆU ỨNG GIẢM TỐC
+      async function stopReelSlowly(index, targetChar, slowDownTime) {
+        const reel = document.getElementById(`reel${index}`);
+        const type = index < 2 ? "letter" : "number";
+        const pool = type === "letter" ? "QMPEMA" : "0123456789";
+        const targetIndex = pool.indexOf(targetChar);
+        
+        const finalStripLength = 30;
+        let pointer = (((targetIndex - finalStripLength) % pool.length) + pool.length) % pool.length;
+        let html = "";
+        
+        for (let i = 0; i < finalStripLength; i++) {
+          const char = pool.charAt(pointer);
+          html += `<div class="reel-cell">${char}</div>`;
+          pointer = (pointer + 1) % pool.length;
+        }
+        html += `<div class="reel-cell" style="color:#D32F2F">${targetChar}</div>`;
+        
+        reel.innerHTML = html;
+        reel.style.transition = "none";
+        reel.style.transform = "translateY(0)";
+        reel.offsetHeight;
+        
+        const targetY = -(finalStripLength * CELL_HEIGHT);
+        reel.style.transition = `transform ${slowDownTime}ms cubic-bezier(0.05, 0.85, 0.2, 0.99)`;
+        reel.style.transform = `translateY(${targetY}px)`;
+        
+        return new Promise(resolve => setTimeout(resolve, slowDownTime));
+      }
+
+     function showBatchPopup(winnersList, titleText) {
+    const modal = document.getElementById("finalScreen");
+    const container = document.getElementById("finalTableContainer");
+    const tbody = document.getElementById("finalTableBody");
+    const table = document.getElementById("finalTable");
+    const threeColGrid = document.getElementById("threeColumnGrid");
+    const title = document.getElementById("finalTitleText");
+    const img = document.getElementById("summaryPrizeImg");
+
+    title.innerText = titleText;
+    tbody.innerHTML = "";
+    threeColGrid.innerHTML = "";
+    img.style.display = "none";
+
+    // Reset classes
+    container.classList.remove("three-column-layout");
+    table.style.display = "table";
+    threeColGrid.style.display = "none";
+
+    if (winnersList.length === 1) {
+        const w = winnersList[0];
+        const pName = CONFIG_GIAI_THUONG[w.prize].name;
+        const tr = document.createElement("tr");
+        
+        // Render 1 dòng cho người trúng (Giải đặc biệt hoặc giải lẻ 1 người)
+        tr.innerHTML = `<td>1</td><td>${pName}</td><td>${w.code}</td><td>${w.name}</td><td>${w.pos}</td>`;
+        tbody.appendChild(tr);
+    }
+    // Nếu nhiều người (VD: 3-5 giải) -> dùng bảng thông thường
+    else if (winnersList.length > 1 && winnersList.length <= 10) {
+        winnersList.forEach((w, index) => {
+            const pName = CONFIG_GIAI_THUONG[w.prize].name;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${index + 1}</td><td>${pName}</td><td>${w.code}</td><td>${w.name}</td><td>${w.pos}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    modal.classList.add("active");
+
+    // ⭐ BẮN PHÁO HOA CHỈ KHI LÀ GIẢI ĐẶC BIỆT (prizeId === 1)
+    if (winnersList.length > 0 && winnersList[0].prize === 1) {
+        launchCelebrationFireworks();
+    }
+} 
+
+      function addToHistory(w, pName) {
+        const list = document.getElementById("historyList");
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.innerHTML = `<div class="h-info"><div class="h-name">${w.name}</div><div class="h-sub">${w.code} - ${w.pos}</div></div><span class="h-badge">${pName}</span>`;
+        list.prepend(item);
+      }
+
+      function handleFinalBtnClick() {
+        const modal = document.getElementById("finalScreen");
+        modal.classList.remove("active");
+        document.getElementById("audioWin").pause();
+        document.getElementById("audioWin").currentTime = 0;
+        currentBatchIndex++;
+        updateUIForNextBatch();
+      }
+
+      // ⭐ CHỨC NĂNG 2: HÀM TẠO MÀU SẮC CHO TÊN GIẢI
+      function getPrizeColorClass(prizeId) {
+        const colorMap = {
+          1: 'prize-color-special',   // Giải đặc biệt - Đỏ rực
+          2: 'prize-color-first',     // Giải nhất - Cam vàng
+          3: 'prize-color-second',    // Giải nhì - Xanh lá
+          4: 'prize-color-third',     // Giải ba - Xanh dương
+          5: 'prize-color-fourth'     // Giải tư - Tím
+        };
+        return colorMap[prizeId] || 'prize-color-default';
+      }
+
+      // ⭐ CHỨC NĂNG 2: HÀM HIỂN THỊ TỔNG KẾT 26 GIẢI DẠNG 4 CỘT VỚI MÀU SẮC
+      function showSummaryModal(type) {
+        const modal = document.getElementById("finalScreen");
+        const container = document.getElementById("finalTableContainer");
+        const table = document.getElementById("finalTable");
+        const threeColGrid = document.getElementById("threeColumnGrid");
+        
+        // --- XỬ LÝ NHẠC: Chỉ chạy khi hiện bảng tổng kết ---
+    
+        // 1. Tắt hết nhạc đang chạy (nhạc nền + nhạc ting ting)
+        const audioSpin = document.getElementById("audioSpin");
+        const audioWin = document.getElementById("audioWin"); // Đây là nhạc tingting
+        if (audioSpin) audioSpin.pause(); 
+        if (audioWin) audioWin.pause();
+
+        // 2. Bật nhạc "nhaccongbogiai.mp3" (ID là audioFinal)
+        const audioFinal = document.getElementById("audioFinal");
+        if (audioFinal) {
+            audioFinal.currentTime = 0;
+            audioFinal.play().catch(e => console.log("Chưa tương tác nên chưa phát nhạc được"));
+        }
+    
+        document.getElementById("finalTitleText").innerText = "DANH SÁCH TRÚNG GIẢI";
+        document.getElementById("finalBtn").innerText = "HOÀN THÀNH CHƯƠNG TRÌNH";
+        document.getElementById("finalBtn").onclick = function () {
+          location.reload();
+        };
+
+        // Sắp xếp theo giải (ưu tiên giải đặc biệt lên đầu)
+        const sortedWinners = [...allWinners].sort((a, b) => a.prize - b.prize);
+        
+        // Dùng layout 4 cột
+        container.classList.add("three-column-layout");
+        table.style.display = "none";
+        threeColGrid.style.display = "grid";
+        threeColGrid.innerHTML = "";
+        
+        // Tính toán phân bố: chia đều vào 4 cột
+        const totalWinners = sortedWinners.length;
+        const itemsPerCol = Math.ceil(totalWinners / 4);
+        
+        // Tạo 4 cột
+        const col1 = document.createElement("div");
+        col1.className = "column-wrapper";
+        const col2 = document.createElement("div");
+        col2.className = "column-wrapper";
+        const col3 = document.createElement("div");
+        col3.className = "column-wrapper";
+        const col4 = document.createElement("div");
+        col4.className = "column-wrapper";
+        
+        sortedWinners.forEach((w, index) => {
+          const pName = CONFIG_GIAI_THUONG[w.prize].name;
+          const colorClass = getPrizeColorClass(w.prize);
+          
+          const card = document.createElement("div");
+          card.className = "winner-card";
+          card.style.animationDelay = `${index * 0.04}s`;
+          
+          card.innerHTML = `
+            <div class="card-header">
+              <span class="card-number">${index + 1}</span>
+              <span class="card-prize ${colorClass}">${pName}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-name">${w.name}</div>
+              <div class="card-info">
+                <span class="card-code">${w.code}</span>
+                <span class="card-dept">${w.pos}</span>
+              </div>
+            </div>
+          `;
+          
+          // Phân bố vào 4 cột
+          if (index < itemsPerCol) {
+            col1.appendChild(card);
+          } else if (index < itemsPerCol * 2) {
+            col2.appendChild(card);
+          } else if (index < itemsPerCol * 3) {
+            col3.appendChild(card);
+          } else {
+            col4.appendChild(card);
+          }
+        });
+        
+        threeColGrid.appendChild(col1);
+        threeColGrid.appendChild(col2);
+        threeColGrid.appendChild(col3);
+        threeColGrid.appendChild(col4);
+        
+        modal.classList.add("active");
+
+        if (type === "final") {
+          // ⭐ CHỨC NĂNG 3: BẮN PHÁO HOA 70 GIÂY KHI HIỂN THỊ BẢNG TỔNG KẾT
+          launchCelebrationFireworks(110000);
+          
+          // Tự động tải PDF khi hiển thị danh sách tổng kết
+          setTimeout(() => {
+            exportToPDF();
+          }, 1000);
+        }
+      }
+
+      function exportToPDF() {
+        if (allWinners.length === 0) {
+          alert("Chưa có danh sách trúng thưởng để xuất!");
+          return;
+        }
+        const dataToExport = [...allWinners].sort((a, b) => a.prize - b.prize);
+        const wrapper = document.createElement("div");
+        wrapper.style.position = "fixed";
+        wrapper.style.top = "-9999px";
+        wrapper.style.left = "0";
+        wrapper.style.width = "1200px";
+        wrapper.style.background = "#FFF8E1";
+        wrapper.style.padding = "40px";
+        wrapper.style.fontFamily = "Montserrat, sans-serif";
+        wrapper.style.color = "#333";
+        wrapper.style.boxSizing = "border-box";
+
+        const h2 = document.createElement("h2");
+        h2.innerText = "DANH SÁCH TRÚNG GIẢI CHƯƠNG TRÌNH TẤT NIÊN";
+        h2.style.textAlign = "center";
+        h2.style.color = "#B71C1C";
+        h2.style.fontSize = "28px";
+        h2.style.marginBottom = "30px";
+        h2.style.textTransform = "uppercase";
+        h2.style.fontWeight = "900";
+        wrapper.appendChild(h2);
+
+        const table = document.createElement("table");
+        table.style.width = "100%";
+        table.style.borderCollapse = "collapse";
+        table.style.fontSize = "16px";
+
+        const thead = document.createElement("thead");
+        thead.innerHTML = `<tr style="background: #B71C1C; color: #FFD700;">
+                <th style="padding:15px; border:1px solid #B71C1C;">STT</th>
+                <th style="padding:15px; border:1px solid #B71C1C;">GIẢI THƯỞNG</th>
+                <th style="padding:15px; border:1px solid #B71C1C;">MÃ NV</th>
+                <th style="padding:15px; border:1px solid #B71C1C;">HỌ VÀ TÊN</th>
+                <th style="padding:15px; border:1px solid #B71C1C;">BỘ PHẬN</th>
+            </tr>`;
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        dataToExport.forEach((w, index) => {
+          const pName = CONFIG_GIAI_THUONG[w.prize].name;
+          const tr = document.createElement("tr");
+          const bg = index % 2 === 0 ? "#fff" : "#FFF3E0";
+          tr.innerHTML = `
+                    <td style="padding:12px; border:1px solid #ccc; text-align:center; background:${bg}; font-weight:bold;">${index + 1}</td>
+                    <td style="padding:12px; border:1px solid #ccc; text-align:center; background:${bg}; color:#B71C1C; font-weight:800;">${pName}</td>
+                    <td style="padding:12px; border:1px solid #ccc; text-align:center; background:${bg};">${w.code}</td>
+                    <td style="padding:12px; border:1px solid #ccc; text-align:center; background:${bg}; font-weight:bold;">${w.name}</td>
+                    <td style="padding:12px; border:1px solid #ccc; text-align:center; background:${bg};">${w.pos}</td>
+                `;
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrapper.appendChild(table);
+
+        const footer = document.createElement("div");
+        footer.innerText =
+          "Xuất bản lúc: " + new Date().toLocaleString("vi-VN");
+        footer.style.marginTop = "20px";
+        footer.style.textAlign = "right";
+        footer.style.fontSize = "12px";
+        footer.style.fontStyle = "italic";
+        wrapper.appendChild(footer);
+
+        document.body.appendChild(wrapper);
+
+        html2canvas(wrapper, { scale: 2, useCORS: true }).then((canvas) => {
+          const imgData = canvas.toDataURL("image/png");
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF("p", "mm", "a4");
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const margin = 10;
+          const printWidth = pageWidth - margin * 2;
+          const imgProps = pdf.getImageProperties(imgData);
+          const pdfHeight = (imgProps.height * printWidth) / imgProps.width;
+
+          let finalWidth = printWidth;
+          let finalHeight = pdfHeight;
+
+          if (pdfHeight > pageHeight - margin * 2) {
+            finalHeight = pageHeight - margin * 2;
+            finalWidth = (imgProps.width * finalHeight) / imgProps.height;
+          }
+
+          const xPos = (pageWidth - finalWidth) / 2;
+          pdf.addImage(imgData, "PNG", xPos, margin, finalWidth, finalHeight);
+          pdf.save("DanhSachTrungGiaiChuongTrinhQuaySo.pdf");
+          document.body.removeChild(wrapper);
+        });
+      }
+
+      function closeQuitAlert() {
+        document.getElementById("quitAlert").classList.remove("active");
+        isSpinning = false;
+      }
+      function requestReset() {
+        document.getElementById("confirmModal").style.display = "flex";
+      }
+      function closeConfirmModal() {
+        document.getElementById("confirmModal").style.display = "none";
+      }
+      function executeReset() {
+        usedCodes = [];
+        allWinners = [];
+        currentBatchIndex = 0;
+        document.getElementById("historyList").innerHTML = "";
+        document.getElementById("finalScreen").classList.remove("active");
+        loadDataFromJS();
+        closeConfirmModal();
+      }
+
+      // ⭐ CHỨC NĂNG 1: XỬ LÝ PHÍM BẤM
+      document.addEventListener("keydown", function (event) {
+        // Xử lý phím 1 - Hiện ảnh tất cả giải thưởng
+        if (event.key === "1") {
+          event.preventDefault();
+          showAllPrizesImage();
+          return;
+        }
+        
+        // Xử lý phím 2 - Ẩn ảnh tất cả giải thưởng
+        if (event.key === "2") {
+          event.preventDefault();
+          hideAllPrizesImage();
+          return;
+        }
+        
+        // Xử lý các phím khác (Enter, ArrowRight)
+        const allowedKeys = ["Enter", "ArrowRight"];
+        if (allowedKeys.includes(event.key)) {
+          event.preventDefault();
+          if (
+            programStarted ||
+            document.getElementById("spinBtn").innerText.includes("BẮT ĐẦU")
+          ) {
+            triggerSpinAction();
+          }
+        }
+      });
+
+      // ⭐ CHỨC NĂNG 1: HIỆN ẢNH TẤT CẢ GIẢI THƯỞNG
+      function showAllPrizesImage() {
+        const modal = document.getElementById("allPrizesModal");
+        modal.classList.add("active");
+      }
+
+      // ⭐ CHỨC NĂNG 1: ẨN ẢNH TẤT CẢ GIẢI THƯỞNG
+      function hideAllPrizesImage() {
+        const modal = document.getElementById("allPrizesModal");
+        modal.classList.remove("active");
+      }
+
+      function triggerSpinAction() {
+        const isAlertOpen = document
+          .getElementById("quitAlert")
+          .classList.contains("active");
+        const isSummaryOpen = document
+          .getElementById("finalScreen")
+          .classList.contains("active");
+        const isConfirmOpen =
+          document.getElementById("confirmModal").style.display === "flex";
+        const btn = document.getElementById("spinBtn");
+        if (isConfirmOpen) return;
+        if (isSummaryOpen) {
+          handleFinalBtnClick();
+          return;
+        }
+        if (isAlertOpen) {
+          closeQuitAlert();
+          return;
+        }
+        if (btn && !btn.disabled) {
+          btn.click();
+        }
+      }
+
+      // ⭐ CHỨC NĂNG 3: HÀM PHÁO HOA VỚI THỜI GIAN TÙY CHỈNH
+      function launchCelebrationFireworks(duration = 16000) {
+        const canvas = document.getElementById("popupFireworks");
+        const ctx = canvas.getContext("2d");
+        
+        // Set canvas size bằng với popup
+        const popup = document.getElementById("finalScreen");
+        canvas.width = popup.offsetWidth;
+        canvas.height = popup.offsetHeight;
+
+        let particles = [];
+        let rockets = [];
+
+        // Class cho tên lửa pháo hoa
+        function Rocket(x, y, targetX, targetY, color) {
+          this.x = x;
+          this.y = y;
+          this.targetX = targetX;
+          this.targetY = targetY;
+          this.color = color;
+          this.velocity = {
+            x: (targetX - x) / 60,
+            y: (targetY - y) / 60
+          };
+          this.trail = [];
+          this.trailLength = 15;
+          this.exploded = false;
+
+          this.update = function() {
+            if (!this.exploded) {
+              this.trail.push({ x: this.x, y: this.y });
+              if (this.trail.length > this.trailLength) {
+                this.trail.shift();
+              }
+
+              this.x += this.velocity.x;
+              this.y += this.velocity.y;
+
+              // Kiểm tra đến đích
+              if (Math.abs(this.y - this.targetY) < 10) {
+                this.exploded = true;
+                createExplosion(this.targetX, this.targetY, this.color);
+              }
+            }
+          };
+
+          this.draw = function() {
+            if (!this.exploded) {
+              ctx.save();
+              
+              // Vẽ vệt sáng
+              for (let i = 0; i < this.trail.length; i++) {
+                const t = this.trail[i];
+                const alpha = (i + 1) / this.trail.length;
+                ctx.globalAlpha = alpha * 0.7;
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+              }
+              
+              // Vẽ đầu tên lửa
+              ctx.globalAlpha = 1;
+              ctx.beginPath();
+              ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+              ctx.fillStyle = '#fff';
+              ctx.fill();
+              
+              ctx.restore();
+            }
+          };
+        }
+
+        // Class cho hạt pháo hoa nổ
+        function Particle(x, y, color, isStar) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.isStar = isStar; // Để tạo hình ngôi sao
+          
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 8 + 4;
+          
+          this.velocity = {
+            x: Math.cos(angle) * speed,
+            y: Math.sin(angle) * speed
+          };
+          
+          this.alpha = 1;
+          this.life = 100;
+          this.gravity = 0.08;
+          this.friction = 0.98;
+          this.size = Math.random() * 3 + 2;
+
+          this.draw = function () {
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            
+            if (this.isStar && this.life > 60) {
+              // Vẽ hình sao
+              this.drawStar(this.x, this.y, 5, this.size * 1.5, this.size * 0.7);
+            } else {
+              // Vẽ hình tròn
+              ctx.beginPath();
+              ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+              ctx.fillStyle = this.color;
+              ctx.fill();
+              
+              // Thêm ánh sáng
+              const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2);
+              gradient.addColorStop(0, this.color);
+              gradient.addColorStop(1, 'transparent');
+              ctx.fillStyle = gradient;
+              ctx.fill();
+            }
+            
+            ctx.restore();
+          };
+
+          this.drawStar = function(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            const step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+              x = cx + Math.cos(rot) * outerRadius;
+              y = cy + Math.sin(rot) * outerRadius;
+              ctx.lineTo(x, y);
+              rot += step;
+
+              x = cx + Math.cos(rot) * innerRadius;
+              y = cy + Math.sin(rot) * innerRadius;
+              ctx.lineTo(x, y);
+              rot += step;
+            }
+            
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fillStyle = this.color;
+            ctx.fill();
+          };
+
+          this.update = function () {
+            this.velocity.x *= this.friction;
+            this.velocity.y *= this.friction;
+            this.velocity.y += this.gravity;
+            this.x += this.velocity.x;
+            this.y += this.velocity.y;
+            this.alpha -= 0.01;
+            this.life--;
+          };
+        }
+
+        // Tạo vụ nổ
+        function createExplosion(x, y, baseColor) {
+          const particleCount = 180;
+          const colors = [
+            baseColor,
+            '#FFD700', // vàng
+            '#FF69B4', // hồng
+            '#00FFFF', // cyan
+            '#FF6347', // đỏ cam
+            '#FFFFFF'  // trắng
+          ];
+          
+          for (let i = 0; i < particleCount; i++) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const isStar = Math.random() > 0.7; // 30% là hình sao
+            particles.push(new Particle(x, y, color, isStar));
+          }
+        }
+
+        // Bắn tên lửa
+        function launchRocket() {
+          const side = Math.random() > 0.5 ? 'left' : 'right';
+          const startX = side === 'left' ? 50 : canvas.width - 50;
+          const startY = canvas.height - 50;
+          
+          const targetX = canvas.width * (0.2 + Math.random() * 0.6);
+          const targetY = canvas.height * (0.15 + Math.random() * 0.25);
+          
+          const colors = ['#FF1744', '#F50057', '#D500F9', '#651FFF', '#2979FF', '#00E5FF', '#1DE9B6', '#76FF03', '#FFEA00', '#FF6D00'];
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          
+          rockets.push(new Rocket(startX, startY, targetX, targetY, color));
+        }
+
+        // Bắn liên tục
+        let rocketInterval = setInterval(() => {
+          launchRocket();
+          // Thỉnh thoảng bắn 2 tên cùng lúc
+          if (Math.random() > 0.6) {
+            setTimeout(() => launchRocket(), 100);
+          }
+        }, 550);
+
+        let isLaunching = true;
+        
+        setTimeout(() => { 
+          clearInterval(rocketInterval);
+          isLaunching = false;
+        }, duration);
+
+        function animate() {
+          requestAnimationFrame(animate);
+          
+          // Làm mờ dần với nền TRONG SUỐT
+          ctx.fillStyle = "rgba(50, 0, 0, 0.08)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Vẽ và cập nhật tên lửa
+          rockets.forEach((rocket, index) => {
+            rocket.update();
+            rocket.draw();
+            if (rocket.exploded) {
+              rockets.splice(index, 1);
+            }
+          });
+
+          // Vẽ và cập nhật các hạt
+          particles.forEach((p, index) => {
+            if (p.life > 0 && p.alpha > 0) {
+              p.update();
+              p.draw();
+            } else {
+              particles.splice(index, 1);
+            }
+          });
+          
+          // Khi đã ngừng bắn VÀ không còn hạt/tên lửa nào -> dừng animation và xóa canvas
+          if (!isLaunching && particles.length === 0 && rockets.length === 0) {
+            const canvas = document.getElementById('popupFireworks');
+            if (canvas) {
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            return;
+          }
+        }
+        animate();
+      }
+    </script>
+
+    <script>
+      tsParticles.load("tsparticles", {
+        fpsLimit: 60,
+        particles: {
+          number: { value: 35, density: { enable: true, area: 800 } },
+          shape: {
+            type: "image",
+            image: { src: "coint1.png", width: 100, height: 100 },
+          },
+          opacity: { value: 1, random: false },
+          size: { value: { min: 18, max: 35 }, random: true },
+          move: {
+            enable: true,
+            speed: 3.5,
+            direction: "bottom",
+            random: false,
+            straight: false,
+            outModes: { default: "out" },
+          },
+          rotate: {
+            value: { min: 0, max: 360 },
+            animation: { enable: true, speed: 6, sync: false },
+            direction: "random",
+          },
+        },
+        detectRetina: true,
+      });
+    </script>
+  </body>
+</html>
